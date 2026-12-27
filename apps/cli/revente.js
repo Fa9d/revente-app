@@ -59,7 +59,7 @@ export function executer(argv, { journal, out = console.log }) {
   const plateforme = () => requis("plateforme").toLowerCase();
   const ajouter = (type, payload) => journal.append(makeEvent(type, payload));
   const afficherRetraits = (a) => {
-    for (const t of genererListeRetrait(a)) out(`  ${t.plateforme ? `[${t.plateforme}]` : "[gÃ©nÃ©ral]"} ${t.etape}${t.lien ? ` (${t.lien})` : ""}`);
+    for (const t of genererListeRetrait(a)) out(`  ${t.plateforme ? `[${t.plateforme}]` : "[gÃ©nÃ©ral]"} ${t.etape}${/^https?:/.test(t.lien ?? "") ? ` (${t.lien})` : ""}`);
   };
 
   switch (cmd) {
@@ -164,7 +164,7 @@ export function executer(argv, { journal, out = console.log }) {
       out(`  CoÃ»t complet: ${fmt(cout)} (dont part de tournÃ©e ${fmt(partTournee)})`);
       out(`  Net reÃ§u: ${fmt(net)}   Marge: ${fmt(marge)}`);
       out(`  Effort: ${a.effortTotal} min   Taux horaire: ${th === null ? "inconnu (aucun effort notÃ©)" : fmt(th) + " / h"}`);
-      if (ie.minutesParDollar !== null) out(`  Indice d'effort: ${ie.minutesParDollar.toFixed(1)} min par dollar de marge`);
+      if (ie.minutesParDollar !== null && a.effortTotal > 0) out(`  Indice d'effort: ${ie.minutesParDollar.toFixed(1)} min par dollar de marge`);
       break;
     }
     case "plancher": {
