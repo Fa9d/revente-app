@@ -1,4 +1,4 @@
-// Identifiant UUID v7 (ordonnÃ© dans le temps), gÃ©nÃ©rÃ© cÃ´tÃ© appareil pour fonctionner hors ligne.
+// Identifiant UUID v7 (ordonné dans le temps), généré côté appareil pour fonctionner hors ligne.
 export function uuidv7(now = Date.now()) {
   const hex = now.toString(16).padStart(12, "0");
   const bytes = new Uint8Array(10);

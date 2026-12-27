@@ -21,7 +21,7 @@ test("parcours complet: achat, publication, vente, retraits, fermeture", () => {
   const v = s.run("vendre", "--article", "A-0001", "--plateforme", "facebook", "--prix", "55");
   assert.match(v, /vendu_a_retirer/);
   assert.match(v, /\[kijiji\]/);
-  assert.match(s.run("retraits"), /A-0001: Ã  retirer sur facebook, kijiji/);
+  assert.match(s.run("retraits"), /A-0001: à retirer sur facebook, kijiji/);
   assert.match(s.run("retirer", "--article", "A-0001", "--plateforme", "facebook"), /Encore actives: kijiji/);
   assert.match(s.run("retirer", "--article", "A-0001", "--plateforme", "kijiji"), /Statut de A-0001: ferme/);
   assert.equal(s.run("retraits"), "Aucun retrait en attente.");
@@ -31,9 +31,9 @@ test("refus: doublon d'annonce, retrait inexistant, vente sans achat, double ach
   s.run("article", "--niche", "textile", "--description", "Veste");
   assert.throws(() => s.run("vendre", "--article", "A-0001", "--plateforme", "kijiji", "--prix", "20"), /d'abord l'achat/);
   s.run("achat", "--article", "A-0001", "--prix", "5");
-  assert.throws(() => s.run("achat", "--article", "A-0001", "--prix", "5"), /dÃ©jÃ  enregistrÃ©/);
+  assert.throws(() => s.run("achat", "--article", "A-0001", "--prix", "5"), /déjà enregistré/);
   s.run("publier", "--article", "A-0001", "--plateforme", "kijiji");
-  assert.throws(() => s.run("publier", "--article", "A-0001", "--plateforme", "KIJIJI"), /dÃ©jÃ  une annonce active/);
+  assert.throws(() => s.run("publier", "--article", "A-0001", "--plateforme", "KIJIJI"), /déjà une annonce active/);
   assert.throws(() => s.run("retirer", "--article", "A-0001", "--plateforme", "facebook"), /pas d'annonce active/);
 });
 test("validation des saisies", () => {
@@ -45,7 +45,7 @@ test("validation des saisies", () => {
   assert.throws(() => s.run("publier", "--article"), /Valeur manquante/);
   assert.throws(() => s.run("inconnu"), /Commande inconnue/);
 });
-test("marge: part de tournÃ©e rÃ©partie sans perdre un cent, taux horaire et indice d'effort", () => {
+test("marge: part de tournée répartie sans perdre un cent, taux horaire et indice d'effort", () => {
   const s = session(); base(s);
   s.run("article", "--niche", "textile", "--description", "Pull");
   s.run("achat", "--article", "A-0002", "--prix", "4,00", "--tournee", "T1");
@@ -56,11 +56,11 @@ test("marge: part de tournÃ©e rÃ©partie sans perdre un cent, taux horaire et
   s.run("effort", "--article", "A-0001", "--phase", "photos", "--minutes", "10");
   s.run("vendre", "--article", "A-0001", "--plateforme", "facebook", "--prix", "30");
   const m = s.run("marge", "--article", "A-0001");
-  assert.match(m, /part de tournÃ©e 3,34 \$/);
-  assert.match(m, /CoÃ»t complet: 9,34 \$/);
+  assert.match(m, /part de tournée 3,34 \$/);
+  assert.match(m, /Coût complet: 9,34 \$/);
   assert.match(m, /Marge: 20,66 \$/);
   assert.match(m, /Taux horaire: 41,32 \$ \/ h/);
-  const parts = [2, 3].map((n) => { s.run("vendre", "--article", `A-000${n}`, "--plateforme", "kijiji", "--prix", "20"); return s.run("marge", "--article", `A-000${n}`).match(/part de tournÃ©e (\d+,\d+)/)[1]; });
+  const parts = [2, 3].map((n) => { s.run("vendre", "--article", `A-000${n}`, "--plateforme", "kijiji", "--prix", "20"); return s.run("marge", "--article", `A-000${n}`).match(/part de tournée (\d+,\d+)/)[1]; });
   assert.deepEqual(parts, ["3,33", "3,33"]);
 });
 test("prix plancher en ligne de commande", () => {

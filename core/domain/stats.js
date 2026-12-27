@@ -7,7 +7,7 @@ export function quantile(sorted, q) {
 const asc = (a, b) => a - b;
 export const median = (v) => quantile([...v].sort(asc), 0.5);
 
-/** Ã‰carte les valeurs aberrantes (Ã©cart Ã  la mÃ©diane > k x MAD robuste). Conserve tout si MAD = 0. */
+/** Écarte les valeurs aberrantes (écart à la médiane > k x MAD robuste). Conserve tout si MAD = 0. */
 export function filtrerAberrants(values, k = 3) {
   if (values.length < 4) return [...values];
   const m = median(values);
@@ -17,9 +17,9 @@ export function filtrerAberrants(values, k = 3) {
 }
 
 /**
- * RÃ©sumÃ© robuste de prix vendus. La confiance croÃ®t avec le nombre de ventes et diminue avec la dispersion:
+ * Résumé robuste de prix vendus. La confiance croît avec le nombre de ventes et diminue avec la dispersion:
  * confiance = (1 - exp(-n/5)) / (1 + (p75 - p25) / (2 x p50)).
- * Moins de 3 ventes: anecdotique. Le plafond observÃ© est sÃ©parÃ© de la valeur centrale.
+ * Moins de 3 ventes: anecdotique. Le plafond observé est séparé de la valeur centrale.
  */
 export function summarize(values) {
   const x = [...values].sort(asc);

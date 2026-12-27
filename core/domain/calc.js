@@ -1,8 +1,8 @@
 import { mulRate, ceilSafe, floorSafe } from "./money.js";
 
-/** RÃ©partit un montant entier sur des Ã©lÃ©ments au prorata d'un poids, sans perdre un seul cent. */
+/** Répartit un montant entier sur des éléments au prorata d'un poids, sans perdre un seul cent. */
 export function allocateByWeight(totalCents, items) {
-  if (!Number.isInteger(totalCents) || totalCents < 0) throw new RangeError("totalCents doit Ãªtre un entier >= 0");
+  if (!Number.isInteger(totalCents) || totalCents < 0) throw new RangeError("totalCents doit être un entier >= 0");
   const out = {};
   if (items.length === 0) return out;
   const W = items.reduce((a, i) => a + i.weight, 0);
@@ -22,9 +22,9 @@ export function allocateByWeight(totalCents, items) {
 export const coutComplet = ({ achat, taxes = 0, remise = 0, emballage = 0, partTournee = 0 }) =>
   achat + taxes + remise + emballage + partTournee;
 
-/** Prix minimal de vente: couvre le coÃ»t complet, la marge minimale, les frais de plateforme et la livraison. */
+/** Prix minimal de vente: couvre le coût complet, la marge minimale, les frais de plateforme et la livraison. */
 export function prixPlancher({ cout, margeMinPct, fraisPct = 0, fraisFixes = 0, livraison = 0 }) {
-  if (fraisPct >= 1) throw new RangeError("fraisPct doit Ãªtre < 1");
+  if (fraisPct >= 1) throw new RangeError("fraisPct doit être < 1");
   return ceilSafe((cout * (1 + margeMinPct) + fraisFixes + livraison) / (1 - fraisPct));
 }
 
@@ -33,7 +33,7 @@ export const netRecu = ({ prix, fraisPct = 0, fraisFixes = 0, livraison = 0 }) =
 
 export const margeReelle = ({ net, cout }) => net - cout;
 
-/** Marge par heure travaillÃ©e, en cents. Null si le temps est inconnu. */
+/** Marge par heure travaillée, en cents. Null si le temps est inconnu. */
 export function tauxHoraire(margeCents, minutes) {
   if (!minutes || minutes <= 0) return null;
   return Math.round(margeCents / (minutes / 60));
@@ -41,8 +41,8 @@ export function tauxHoraire(margeCents, minutes) {
 
 /**
  * Prix d'achat maximal acceptable en magasin.
- * revente: prix de revente prudent (quartile bas). Le net aprÃ¨s frais doit couvrir
- * (coÃ»t complet) x (1 + marge minimale).
+ * revente: prix de revente prudent (quartile bas). Le net après frais doit couvrir
+ * (coût complet) x (1 + marge minimale).
  */
 export function prixAchatMax({ revente, fraisPct = 0, fraisFixes = 0, livraison = 0,
   remise = 0, emballage = 0, partTournee = 0, margeMinPct, tauxTaxesAchat = 0 }) {
@@ -53,28 +53,28 @@ export function prixAchatMax({ revente, fraisPct = 0, fraisFixes = 0, livraison 
   return Math.max(0, a);
 }
 
-/** CoÃ»t complet d'un trajet: frais directs + temps valorisÃ© + pÃ©nalitÃ© d'effort. */
+/** Coût complet d'un trajet: frais directs + temps valorisé + pénalité d'effort. */
 export const coutTrajet = ({ fraisDirects, dureeHeures, valeurTempsParHeure, penaliteEffort = 0 }) =>
   fraisDirects + Math.round(dureeHeures * valeurTempsParHeure) + penaliteEffort;
 
-/** Une tournÃ©e est rentable si la somme des marges attendues couvre les frais et le profit cible. */
+/** Une tournée est rentable si la somme des marges attendues couvre les frais et le profit cible. */
 export function seuilTournee({ fraisTournee, margesBrutesAttendues, profitCible = 0 }) {
   const total = margesBrutesAttendues.reduce((a, b) => a + b, 0);
   const requis = fraisTournee + profitCible;
   return { atteint: total >= requis, manque: Math.max(0, requis - total), pourcentage: requis > 0 ? total / requis : 1 };
 }
 
-/** RÃ©sume l'effort par phase (minutes) et, si le profit est connu, le rapport minutes par dollar de marge. */
+/** Résume l'effort par phase (minutes) et, si le profit est connu, le rapport minutes par dollar de marge. */
 export function indiceEffort(phases, margeCents = null) {
   const total = Object.values(phases).reduce((a, b) => a + b, 0);
   return { totalMinutes: total, parPhase: phases,
     minutesParDollar: margeCents && margeCents > 0 ? total / (margeCents / 100) : null };
 }
 
-/** DÃ©cision d'achat en magasin Ã  partir du prix demandÃ©, du plafond et de la confiance de l'estimation. */
+/** Décision d'achat en magasin à partir du prix demandé, du plafond et de la confiance de l'estimation. */
 export function decisionAchat({ prixDemande, aMax, confiance, seuilConfiance = 0.5, pariMax = 0 }) {
-  if (prixDemande > aMax) return { decision: "laisser", raison: "Prix demandÃ© au-dessus du maximum rentable." };
+  if (prixDemande > aMax) return { decision: "laisser", raison: "Prix demandé au-dessus du maximum rentable." };
   if (confiance >= seuilConfiance) return { decision: "acheter", raison: "Sous le maximum, estimation fiable." };
-  if (prixDemande <= pariMax) return { decision: "pari_borne", raison: "Estimation incertaine, mais la perte possible est bornÃ©e." };
-  return { decision: "investiguer", raison: "Estimation incertaine: vÃ©rifier marquages, matiÃ¨re et comparables avant d'acheter." };
+  if (prixDemande <= pariMax) return { decision: "pari_borne", raison: "Estimation incertaine, mais la perte possible est bornée." };
+  return { decision: "investiguer", raison: "Estimation incertaine: vérifier marquages, matière et comparables avant d'acheter." };
 }

@@ -1,5 +1,5 @@
-// Kijiji: pas d'API publique, automatisation interdite sans permission Ã©crite, une seule annonce active par article.
-// L'adaptateur produit donc une fiche de saisie (champ par champ, prÃªte Ã  copier).
+// Kijiji: pas d'API publique, automatisation interdite sans permission écrite, une seule annonce active par article.
+// L'adaptateur produit donc une fiche de saisie (champ par champ, prête à copier).
 export const kijijiFiche = {
   id: "kijiji_fiche",
   automatisable: false,
@@ -8,12 +8,12 @@ export const kijijiFiche = {
       articleId: a.id,
       champs: [
         { libelle: "Titre", valeur: a.titre },
-        { libelle: "CatÃ©gorie", valeur: a.categorie ?? "" },
+        { libelle: "Catégorie", valeur: a.categorie ?? "" },
         { libelle: "Prix ($)", valeur: (a.prixCents / 100).toFixed(2) },
-        { libelle: "Ville", valeur: a.ville ?? "MontrÃ©al" },
-        { libelle: "Description", valeur: `${a.description}\n\nRÃ©f. ${a.id}` },
+        { libelle: "Ville", valeur: a.ville ?? "Montréal" },
+        { libelle: "Description", valeur: `${a.description}\n\nRéf. ${a.id}` },
       ],
-      rappel: "Une seule annonce active par article. Enregistrez le lien de l'annonce crÃ©Ã©e dans l'application.",
+      rappel: "Une seule annonce active par article. Enregistrez le lien de l'annonce créée dans l'application.",
     }));
   },
 };

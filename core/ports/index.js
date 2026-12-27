@@ -1,4 +1,4 @@
-// Ports: contrats que le domaine exige. Chaque module (lieu, niche, plateforme, collecteur) en fournit une implÃ©mentation.
+// Ports: contrats que le domaine exige. Chaque module (lieu, niche, plateforme, collecteur) en fournit une implémentation.
 /**
  * @typedef {Object} ExporteurDePlateforme
  * @property {string} id
@@ -10,9 +10,9 @@
  * @property {string} id
  * @property {()=>Promise<Array<{date:string,prixCents:number,etat:string,plateforme:string,licence:string}>>} lire
  */
-/** VÃ©rifie qu'un adaptateur respecte le contrat minimal d'un exporteur. */
+/** Vérifie qu'un adaptateur respecte le contrat minimal d'un exporteur. */
 export function assertExporteur(x) {
   for (const k of ["id", "exporter", "automatisable"]) if (!(k in x)) throw new Error(`Exporteur invalide: ${k} manquant`);
-  if (typeof x.exporter !== "function") throw new Error("Exporteur invalide: exporter doit Ãªtre une fonction");
+  if (typeof x.exporter !== "function") throw new Error("Exporteur invalide: exporter doit être une fonction");
   return x;
 }

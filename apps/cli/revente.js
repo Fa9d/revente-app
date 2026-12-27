@@ -1,4 +1,4 @@
-// Ligne de commande: traduit des commandes en Ã©vÃ©nements et lit l'Ã©tat depuis le journal.
+// Ligne de commande: traduit des commandes en événements et lit l'état depuis le journal.
 import { toCents, fmt } from "../../core/domain/money.js";
 import { makeEvent, projectArticles, orphelins } from "../../core/domain/events.js";
 import { allocateByWeight, coutComplet, netRecu, margeReelle, tauxHoraire, indiceEffort, prixPlancher } from "../../core/domain/calc.js";
@@ -32,17 +32,17 @@ export function lireArgs(argv) {
 
 const dollars = (s, nom) => {
   const t = String(s).trim().replace(",", ".");
-  if (!/^\d+(\.\d{1,2})?$/.test(t)) throw new Error(`--${nom}: montant invalide (Â« ${s} Â»), exemple: 6,50`);
+  if (!/^\d+(\.\d{1,2})?$/.test(t)) throw new Error(`--${nom}: montant invalide (« ${s} »), exemple: 6,50`);
   return toCents(Number(t));
 };
 const taux = (s, nom) => {
   const n = Number(String(s).replace(",", "."));
-  if (!Number.isFinite(n) || n < 0 || n >= 1) throw new Error(`--${nom}: taux invalide (Â« ${s} Â»), entre 0 et 1, exemple: 0.1`);
+  if (!Number.isFinite(n) || n < 0 || n >= 1) throw new Error(`--${nom}: taux invalide (« ${s} »), entre 0 et 1, exemple: 0.1`);
   return n;
 };
 const entier = (s, nom) => {
   const n = Number(s);
-  if (!Number.isInteger(n) || n < 0) throw new Error(`--${nom}: entier >= 0 attendu (Â« ${s} Â»)`);
+  if (!Number.isInteger(n) || n < 0) throw new Error(`--${nom}: entier >= 0 attendu (« ${s} »)`);
   return n;
 };
 
@@ -59,7 +59,7 @@ export function executer(argv, { journal, out = console.log }) {
   const plateforme = () => requis("plateforme").toLowerCase();
   const ajouter = (type, payload) => journal.append(makeEvent(type, payload));
   const afficherRetraits = (a) => {
-    for (const t of genererListeRetrait(a)) out(`  ${t.plateforme ? `[${t.plateforme}]` : "[gÃ©nÃ©ral]"} ${t.etape}${/^https?:/.test(t.lien ?? "") ? ` (${t.lien})` : ""}`);
+    for (const t of genererListeRetrait(a)) out(`  ${t.plateforme ? `[${t.plateforme}]` : "[général]"} ${t.etape}${/^https?:/.test(t.lien ?? "") ? ` (${t.lien})` : ""}`);
   };
 
   switch (cmd) {
@@ -68,14 +68,14 @@ export function executer(argv, { journal, out = console.log }) {
     case "article": {
       const st = etat();
       const id = o.id ?? `A-${String(st.articles.size + 1).padStart(4, "0")}`;
-      if (st.articles.has(id)) throw new Error(`Article dÃ©jÃ  existant: ${id}`);
+      if (st.articles.has(id)) throw new Error(`Article déjà existant: ${id}`);
       ajouter("article_cree", { articleId: id, niche: requis("niche"), description: requis("description") });
-      out(`Article ${id} crÃ©Ã©.`);
+      out(`Article ${id} créé.`);
       break;
     }
     case "achat": {
       const a = article();
-      if (a.achat) throw new Error(`Achat dÃ©jÃ  enregistrÃ© pour ${a.id}`);
+      if (a.achat) throw new Error(`Achat déjà enregistré pour ${a.id}`);
       const p = { articleId: a.id, prixCents: dollars(requis("prix"), "prix"), taxesCents: o.taxes ? dollars(o.taxes, "taxes") : 0 };
       if (o.tournee) p.tourneeId = o.tournee;
       ajouter("achat_enregistre", p);
@@ -86,26 +86,26 @@ export function executer(argv, { journal, out = console.log }) {
       const a = article();
       const m = entier(requis("minutes"), "minutes");
       ajouter("effort_enregistre", { articleId: a.id, phase: requis("phase"), minutes: m });
-      out(`Effort notÃ© pour ${a.id}: ${m} min (${o.phase}).`);
+      out(`Effort noté pour ${a.id}: ${m} min (${o.phase}).`);
       break;
     }
     case "publier": {
       const a = article(); const pf = plateforme();
-      if (a.vente) throw new Error(`${a.id} est dÃ©jÃ  vendu: ne le publiez plus.`);
-      if (a.annoncesActives.includes(pf)) throw new Error(`${a.id} a dÃ©jÃ  une annonce active sur ${pf}.`);
+      if (a.vente) throw new Error(`${a.id} est déjà vendu: ne le publiez plus.`);
+      if (a.annoncesActives.includes(pf)) throw new Error(`${a.id} a déjà une annonce active sur ${pf}.`);
       ajouter("annonce_publiee", { articleId: a.id, plateforme: pf, lien: o.lien ?? "(manuel)" });
-      out(`Annonce ${pf} enregistrÃ©e pour ${a.id}.`);
+      out(`Annonce ${pf} enregistrée pour ${a.id}.`);
       break;
     }
     case "vendre": {
       const a = article(); const pf = plateforme();
-      if (a.vente) throw new Error(`${a.id} est dÃ©jÃ  vendu.`);
+      if (a.vente) throw new Error(`${a.id} est déjà vendu.`);
       if (!a.achat) throw new Error(`Enregistrez d'abord l'achat de ${a.id}.`);
       const prix = dollars(requis("prix"), "prix");
       ajouter("vente_confirmee", { articleId: a.id, plateforme: pf, prixCents: prix });
       const apres = etat().articles.get(a.id);
       out(`Vente de ${a.id} sur ${pf}: ${fmt(prix)}. Statut: ${apres.statut}.`);
-      if (apres.statut === "vendu_a_retirer") { out("Ã€ retirer maintenant:"); afficherRetraits(apres); }
+      if (apres.statut === "vendu_a_retirer") { out("À retirer maintenant:"); afficherRetraits(apres); }
       break;
     }
     case "retirer": {
@@ -113,14 +113,14 @@ export function executer(argv, { journal, out = console.log }) {
       if (!a.annoncesActives.includes(pf)) throw new Error(`${a.id} n'a pas d'annonce active sur ${pf}.`);
       ajouter("annonce_retiree", { articleId: a.id, plateforme: pf });
       const apres = etat().articles.get(a.id);
-      out(`Annonce ${pf} retirÃ©e. Statut de ${a.id}: ${apres.statut}.`);
+      out(`Annonce ${pf} retirée. Statut de ${a.id}: ${apres.statut}.`);
       if (apres.annoncesActives.length) out(`Encore actives: ${apres.annoncesActives.join(", ")}.`);
       break;
     }
     case "depense": {
       const m = dollars(requis("montant"), "montant");
       ajouter("depense_tournee", { tourneeId: requis("tournee"), libelle: requis("libelle"), montantCents: m });
-      out(`DÃ©pense de tournÃ©e ${o.tournee}: ${fmt(m)} (${o.libelle}).`);
+      out(`Dépense de tournée ${o.tournee}: ${fmt(m)} (${o.libelle}).`);
       break;
     }
     case "etat": {
@@ -128,7 +128,7 @@ export function executer(argv, { journal, out = console.log }) {
       const liste = o.article ? [article()] : [...st.articles.values()];
       if (!liste.length) out("Aucun article.");
       for (const a of liste) {
-        out(`${a.id}  ${a.statut}  ${a.niche ?? "?"}  Â« ${a.description ?? ""} Â»  achat ${a.achat ? fmt(a.achat.prixCents) : "â€”"}  effort ${a.effortTotal} min  annonces actives: ${a.annoncesActives.join(", ") || "aucune"}`);
+        out(`${a.id}  ${a.statut}  ${a.niche ?? "?"}  « ${a.description ?? ""} »  achat ${a.achat ? fmt(a.achat.prixCents) : "—"}  effort ${a.effortTotal} min  annonces actives: ${a.annoncesActives.join(", ") || "aucune"}`);
       }
       for (const an of st.anomalies) out(`Anomalie: ${an.type} sur ${an.articleId} (${an.plateforme}).`);
       break;
@@ -137,7 +137,7 @@ export function executer(argv, { journal, out = console.log }) {
       const st = etat();
       const liste = orphelins(st);
       if (!liste.length) out("Aucun retrait en attente.");
-      for (const x of liste) { out(`${x.articleId}: Ã  retirer sur ${x.plateformes.join(", ")}`); afficherRetraits(st.articles.get(x.articleId)); }
+      for (const x of liste) { out(`${x.articleId}: à retirer sur ${x.plateformes.join(", ")}`); afficherRetraits(st.articles.get(x.articleId)); }
       break;
     }
     case "marge": {
@@ -161,9 +161,9 @@ export function executer(argv, { journal, out = console.log }) {
       const th = tauxHoraire(marge, a.effortTotal);
       const ie = indiceEffort(a.effort, marge);
       out(`${a.id} vendu ${fmt(a.vente.prixCents)} sur ${a.vente.plateforme}`);
-      out(`  CoÃ»t complet: ${fmt(cout)} (dont part de tournÃ©e ${fmt(partTournee)})`);
-      out(`  Net reÃ§u: ${fmt(net)}   Marge: ${fmt(marge)}`);
-      out(`  Effort: ${a.effortTotal} min   Taux horaire: ${th === null ? "inconnu (aucun effort notÃ©)" : fmt(th) + " / h"}`);
+      out(`  Coût complet: ${fmt(cout)} (dont part de tournée ${fmt(partTournee)})`);
+      out(`  Net reçu: ${fmt(net)}   Marge: ${fmt(marge)}`);
+      out(`  Effort: ${a.effortTotal} min   Taux horaire: ${th === null ? "inconnu (aucun effort noté)" : fmt(th) + " / h"}`);
       if (ie.minutesParDollar !== null && a.effortTotal > 0) out(`  Indice d'effort: ${ie.minutesParDollar.toFixed(1)} min par dollar de marge`);
       break;
     }

@@ -9,20 +9,20 @@ import { ouvrirJournalSqlite } from "../adapters/sqlite/journal.js";
 
 const ev = (type, payload) => makeEvent(type, payload);
 const sqliteDispo = await import("better-sqlite3").then(() => true, () => false);
-const opt = { skip: sqliteDispo ? false : "better-sqlite3 non installÃ© (npm install)" };
+const opt = { skip: sqliteDispo ? false : "better-sqlite3 non installé (npm install)" };
 
 test("contrat du journal: refuse un adaptateur incomplet", () => {
   assert.throws(() => assertJournal({ append() {} }), /tous\(\) manquant/);
 });
-test("journal mÃ©moire: conserve l'ordre et refuse un doublon d'identifiant", () => {
+test("journal mémoire: conserve l'ordre et refuse un doublon d'identifiant", () => {
   const j = creerJournalMemoire();
   const a = ev("article_cree", { articleId: "A1", niche: "textile", description: "Cardigan" });
   const b = ev("effort_enregistre", { articleId: "A1", phase: "recherche", minutes: 5 });
   j.append(a); j.append(b);
   assert.deepEqual(j.tous().map((e) => e.id), [a.id, b.id]);
-  assert.throws(() => j.append(a), /dÃ©jÃ  prÃ©sent/);
+  assert.throws(() => j.append(a), /déjà présent/);
 });
-test("SQLite: aller-retour et conservation aprÃ¨s rÃ©ouverture", opt, async () => {
+test("SQLite: aller-retour et conservation après réouverture", opt, async () => {
   const dir = mkdtempSync(join(tmpdir(), "revente-"));
   const f = join(dir, "t.db");
   try {

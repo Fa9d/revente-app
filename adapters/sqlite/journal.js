@@ -1,4 +1,4 @@
-// Adaptateur SQLite du journal d'Ã©vÃ©nements (dÃ©pendance: better-sqlite3).
+// Adaptateur SQLite du journal d'événements (dépendance: better-sqlite3).
 import { readFileSync } from "node:fs";
 import { makeEvent } from "../../core/domain/events.js";
 import { assertJournal } from "../../core/ports/journal.js";
@@ -10,14 +10,14 @@ export async function ouvrirJournalSqlite(chemin) {
   try {
     ({ default: Database } = await import("better-sqlite3"));
   } catch {
-    throw new Error("better-sqlite3 n'est pas installÃ©. Lancez: npm install");
+    throw new Error("better-sqlite3 n'est pas installé. Lancez: npm install");
   }
   const db = new Database(chemin);
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");
   const existe = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'evenement'").get();
   if (!existe) db.exec(readFileSync(SCHEMA, "utf8"));
-  // Le journal est en ajout seulement: toute modification ou suppression est refusÃ©e par la base elle-mÃªme.
+  // Le journal est en ajout seulement: toute modification ou suppression est refusée par la base elle-même.
   db.exec(`
     CREATE TRIGGER IF NOT EXISTS evenement_pas_de_modification BEFORE UPDATE ON evenement
       BEGIN SELECT RAISE(ABORT, 'journal en ajout seulement'); END;

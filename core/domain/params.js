@@ -1,5 +1,5 @@
-// RÃ©solution hiÃ©rarchique de paramÃ¨tres versionnÃ©s.
-// PortÃ©e la plus prÃ©cise d'abord. Une ligne: { cle, valeur, portee, idPortee, version, validDu, validAu, source }
+// Résolution hiérarchique de paramètres versionnés.
+// Portée la plus précise d'abord. Une ligne: { cle, valeur, portee, idPortee, version, validDu, validAu, source }
 export const ORDRE_PORTEES = ["plateforme", "niche", "ville", "province", "pays", "noyau"];
 
 export function resolve(lignes, cle, contexte, date) {
@@ -20,6 +20,6 @@ export function resolve(lignes, cle, contexte, date) {
 
 export function valeur(lignes, cle, contexte, date) {
   const l = resolve(lignes, cle, contexte, date);
-  if (!l) throw new Error(`ParamÃ¨tre introuvable: ${cle}`);
+  if (!l) throw new Error(`Paramètre introuvable: ${cle}`);
   return l.valeur;
 }
