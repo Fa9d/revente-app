@@ -12,6 +12,8 @@ export const SCHEMAS = {
   photos_ajoutees: ["articleId", "fichiers"],
   fiche_enregistree: ["articleId", "fiche"],
   prix_vise: ["articleId", "prixCents"],
+  estimation_enregistree: ["articleId", "modele", "prixCents"],
+  comparable_enregistre: ["description", "prixCents", "source"],
 };
 
 export function validateEvent(type, payload) {

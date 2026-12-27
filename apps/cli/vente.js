@@ -3,6 +3,8 @@ import { existsSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, readd
 import { join, extname } from "node:path";
 import { fmt, toCents } from "../../core/domain/money.js";
 import { makeEvent, projectArticles } from "../../core/domain/events.js";
+import { estimationsDuJournal, ventesReelles, scorerModeles, consensus } from "../../core/domain/estimations.js";
+const pct = (x, signe = false) => `${signe && x > 0 ? "+" : ""}${Math.round(x * 100)} %`;
 import { netPlateforme, prixMinimal } from "../../core/domain/frais.js";
 import { prixAnnonce, margeDefaut } from "../../core/domain/prix.js";
 import { chercher, plafonds, verdictAchat } from "../../core/domain/catalogue.js";
@@ -19,6 +21,9 @@ export const AIDE_VENTE = `Commandes de vente (montants en dollars, ex. "6,50"; 
   plateformes                                   barèmes de frais
   frais --prix P [--plateforme PF] [--expedition E] [--cout-expedition C] [--aleas 0.05]
   prix  (--cout C | --article ID) [--roi 1] [--aleas 0.05] [--expedition E] [--cout-expedition C] [--marge 0.15]
+  estimer --article ID --modele M --prix P [--bas B --haut H]   noter l'estimation d'un modèle
+  valeur --article ID                           estimations, médiane et divergence
+  bilan                                         classement des modèles contre les ventes réelles
   marque --nom TEXTE [--prix-demande P]         repères, plafonds d'achat et risque
   catalogue [--categorie C] [--risque R]
   photos --article ID --dossier CHEMIN          copie les photos dans photos/ID
@@ -214,6 +219,34 @@ export async function executerVente(argv, ctx = {}) {
       break;
     }
 
+    case "estimer": {
+      const a = article();
+      const p = { articleId: a.id, modele: requis("modele").toLowerCase(), prixCents: dollars(requis("prix"), "prix") };
+      if (o.bas) p.basCents = dollars(o.bas, "bas");
+      if (o.haut) p.hautCents = dollars(o.haut, "haut");
+      ajouter("estimation_enregistree", p);
+      out(`Estimation de ${p.modele} pour ${a.id}: ${fmt(p.prixCents)}.`);
+      break;
+    }
+
+    case "valeur": {
+      const a = article();
+      const est = estimationsDuJournal(journal.tous()).filter((e) => e.articleId === a.id);
+      if (!est.length) { out(`Aucune estimation pour ${a.id}.`); break; }
+      for (const e of est) out(`  ${e.modele.padEnd(10)} ${fmt(e.prixCents)}${e.basCents != null && e.hautCents != null ? ` (${fmt(e.basCents)} à ${fmt(e.hautCents)})` : ""}`);
+      const c = consensus(est);
+      out(`Médiane: ${fmt(c.medianeCents)}${c.aVerifier ? `  À VÉRIFIER: ${c.raison}` : ""}`);
+      if (a.vente) out(`Vendu: ${fmt(a.vente.prixCents)} sur ${a.vente.plateforme}.`);
+      break;
+    }
+
+    case "bilan": {
+      const r = scorerModeles(estimationsDuJournal(journal.tous()), ventesReelles(journal.tous()));
+      if (!r.length) { out("Aucune estimation comparée à une vente réelle pour l'instant."); break; }
+      out("Modèle      ventes  erreur médiane    biais  dans la fourchette");
+      for (const x of r) out(`${x.modele.padEnd(11)} ${String(x.n).padStart(6)}  ${pct(x.erreurAbsMediane).padStart(14)}  ${pct(x.biais, true).padStart(7)}  ${x.dansFourchette == null ? "n/d" : pct(x.dansFourchette)}`);
+      break;
+    }
     case "annonces": {
       const a = article();
       const prix = o.prix ? dollars(o.prix, "prix") : a.prixVise;
