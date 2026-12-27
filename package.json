@@ -1,9 +1,17 @@
 {
   "name": "revente-app",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Noyau d'une application d'achat-revente d'objets d'occasion (MontrÃ©al d'abord).",
-  "engines": { "node": ">=20" },
-  "scripts": { "test": "node --test tests/" }
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "revente": "node apps/cli/main.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0"
+  }
 }

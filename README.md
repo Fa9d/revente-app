@@ -1,7 +1,7 @@
-# Revente App â€” noyau v0.1
+# Revente App â€” v0.2 (noyau + journal SQLite + ligne de commande)
 
 Noyau testÃ© d'une application d'achat-revente d'objets d'occasion (MontrÃ©al d'abord).
-Aucune dÃ©pendance externe: Node 20 ou plus. Lancer les tests: `npm test` (ou `node --test tests/`).
+Noyau sans dÃ©pendance (Node 20 ou plus). Seul l'adaptateur SQLite utilise `better-sqlite3` (`npm install`). Lancer les tests: `npm test` (ou `node --test tests/`).
 
 ## Structure
 
@@ -13,8 +13,10 @@ packs/           Modules interchangeables
   geo/           ParamÃ¨tres versionnÃ©s (noyau, pays, province, ville, niche, plateforme)
   platforms/     Exporteurs: Facebook (CSV), Kijiji (fiche de saisie)
   procedures/    ProcÃ©dure de retrait stockÃ©e comme donnÃ©e
+adapters/        Adaptateurs: sqlite/journal.js (journal en ajout seulement)
+apps/cli/        Ligne de commande: `npm run revente -- aide`
 db/schema.sql    SchÃ©ma de dÃ©part (SQLite; adapter pour PostgreSQL)
-tests/           32 tests, dont un qui interdit au noyau de dÃ©pendre des packs
+tests/           Tests (journal SQLite et ligne de commande inclus), dont un qui interdit au noyau de dÃ©pendre des packs
 ```
 
 ## RÃ¨gles d'architecture
@@ -27,7 +29,7 @@ tests/           32 tests, dont un qui interdit au noyau de dÃ©pendre des pack
 
 ## Ce qui est volontairement absent
 
-Interface mobile, stockage des photos, collecteurs de donnÃ©es, Ã©valuation par attributs, paiements, consignation.
+Interface mobile, tables de projection SQL (seul le journal est Ã©crit), lieux dans le journal SQLite, stockage des photos, collecteurs de donnÃ©es, Ã©valuation par attributs, paiements, consignation.
 Ils s'ajoutent aprÃ¨s le pilote, par les ports.
 
 ## Ã€ faire avant le premier import Facebook
@@ -36,7 +38,7 @@ Aligner les en-tÃªtes de `packs/platforms/facebook.js` sur le modÃ¨le offici
 
 ## Prochaines Ã©tapes
 
-1. Persistance du journal (SQLite puis PostgreSQL) derriÃ¨re un port.
+1. Tables de projection SQL et import des paramÃ¨tres; PostgreSQL derriÃ¨re le mÃªme port.
 2. Application mobile hors ligne (PWA) qui Ã©crit des Ã©vÃ©nements.
 3. Migration en TypeScript (les fichiers sont dÃ©jÃ  en modules ES avec JSDoc).
 4. Pilote chronomÃ©trÃ©, puis recalibrage des paramÃ¨tres.
