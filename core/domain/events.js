@@ -1,6 +1,6 @@
 import { uuidv7 } from "./ids.js";
 
-// Journal d'Ã©vÃ©nements: Ã©criture seule. Une correction est un nouvel Ã©vÃ©nement.
+// Journal d'événements: écriture seule. Une correction est un nouvel événement.
 export const SCHEMAS = {
   article_cree: ["articleId", "niche", "description"],
   achat_enregistre: ["articleId", "prixCents", "taxesCents"],
@@ -9,14 +9,17 @@ export const SCHEMAS = {
   annonce_retiree: ["articleId", "plateforme"],
   vente_confirmee: ["articleId", "plateforme", "prixCents"],
   depense_tournee: ["tourneeId", "libelle", "montantCents"],
+  photos_ajoutees: ["articleId", "fichiers"],
+  fiche_enregistree: ["articleId", "fiche"],
+  prix_vise: ["articleId", "prixCents"],
 };
 
 export function validateEvent(type, payload) {
   const req = SCHEMAS[type];
-  if (!req) throw new Error(`Type d'Ã©vÃ©nement inconnu: ${type}`);
+  if (!req) throw new Error(`Type d'événement inconnu: ${type}`);
   const manquants = req.filter((k) => payload[k] === undefined || payload[k] === null || payload[k] === "");
   if (manquants.length) throw new Error(`Champs manquants pour ${type}: ${manquants.join(", ")}`);
-  for (const k of Object.keys(payload)) if (k.endsWith("Cents") && !Number.isInteger(payload[k])) throw new Error(`${k} doit Ãªtre un entier (cents)`);
+  for (const k of Object.keys(payload)) if (k.endsWith("Cents") && !Number.isInteger(payload[k])) throw new Error(`${k} doit être un entier (cents)`);
   return true;
 }
 
@@ -25,12 +28,12 @@ export function makeEvent(type, payload, { id = uuidv7(), at = new Date().toISOS
   return Object.freeze({ id, at, type, lieu, source, confiance, payload: Object.freeze({ ...payload }) });
 }
 
-/** Projection: reconstruit l'Ã©tat des articles Ã  partir du journal. */
+/** Projection: reconstruit l'état des articles à partir du journal. */
 export function projectArticles(events) {
   const map = new Map();
   const anomalies = [];
   const get = (id) => {
-    if (!map.has(id)) map.set(id, { id, niche: null, description: null, achat: null, vente: null, annonces: {}, effort: {}, effortTotal: 0 });
+    if (!map.has(id)) map.set(id, { id, niche: null, description: null, achat: null, vente: null, annonces: {}, effort: {}, effortTotal: 0, photos: [], fiche: null, prixVise: null });
     return map.get(id);
   };
   for (const e of events) {
@@ -45,7 +48,12 @@ export function projectArticles(events) {
     } else if (e.type === "annonce_retiree") {
       const a = get(p.articleId);
       if (a.annonces[p.plateforme]) a.annonces[p.plateforme].active = false;
-    } else if (e.type === "vente_confirmee") get(p.articleId).vente = { plateforme: p.plateforme, prixCents: p.prixCents, at: e.at };
+    } else if (e.type === "photos_ajoutees") {
+      const a = get(p.articleId);
+      for (const f of p.fichiers) if (!a.photos.includes(f)) a.photos.push(f);
+    } else if (e.type === "fiche_enregistree") get(p.articleId).fiche = p.fiche;
+    else if (e.type === "prix_vise") get(p.articleId).prixVise = p.prixCents;
+    else if (e.type === "vente_confirmee") get(p.articleId).vente = { plateforme: p.plateforme, prixCents: p.prixCents, at: e.at };
   }
   for (const a of map.values()) {
     const actives = Object.entries(a.annonces).filter(([, v]) => v.active).map(([k]) => k);
