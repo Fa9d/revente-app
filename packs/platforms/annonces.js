@@ -1,3 +1,4 @@
+import { traduireCouleur, traduireMatiere, traduireMesure, avertissementsTraduction } from "../../core/domain/traduction.js";
 // Génération du titre, de la description et des exports de chaque plateforme à partir de la fiche produit.
 import { facebookCsv } from "./facebook.js";
 import { kijijiFiche } from "./kijiji.js";
@@ -46,9 +47,9 @@ export function construireDescription(fiche, plateforme, { langue = "fr", ville 
   const t = L[langue];
   const lignes = [];
   const ajout = (lib, v) => { if (v) lignes.push(`${lib}: ${v}`); };
-  ajout(t.marque, fiche.marque); ajout(t.taille, fiche.taille); ajout(t.matiere, fiche.matiere); ajout(t.couleur, fiche.couleur);
+  ajout(t.marque, fiche.marque); ajout(t.taille, fiche.taille); ajout(t.matiere, traduireMatiere(fiche.matiere, langue).texte); ajout(t.couleur, traduireCouleur(fiche.couleur, langue).texte);
   ajout(t.epoque, fiche.epoque); ajout(t.etat, fiche.etat ? t.etats[fiche.etat] : null);
-  if (fiche.mesures) ajout(t.mesures, Object.entries(fiche.mesures).map(([k, v]) => `${k.replace(/_/g, " ")} ${v}`).join(", "));
+  if (fiche.mesures) ajout(t.mesures, Object.entries(fiche.mesures).map(([k, v]) => `${traduireMesure(k, langue).texte} ${v}`).join(", "));
   lignes.push(fiche.defauts.length ? `${t.defauts}: ${fiche.defauts.join("; ")}.` : t.aucunDefaut);
   lignes.push(LOCAL.has(plateforme) ? t.remise(ville) : t.expedie);
   return lignes.join("\n");
@@ -67,6 +68,7 @@ export function genererAnnonce(fiche, plateforme, { prixCents, langue = "fr", vi
   }
   if (!lim.titre) description = `${titre}\n\n${description}${hashtags.length ? `\n\n${hashtags.join(" ")}` : ""}`;
   if (description.length > lim.description) { description = description.slice(0, lim.description - 1).trimEnd() + "…"; avertissements.push("Description tronquée à la limite."); }
+  avertissements.push(...avertissementsTraduction(fiche, langue));
   if (!lim.verifie) avertissements.push(`Limites de ${plateforme} non confirmées: ${lim.note ?? ""}`.trim());
   if (prixCents != null && prixCents <= 0) avertissements.push("Prix invalide.");
   return { plateforme, titre: lim.titre ? titre : titre, description, prixCents: prixCents ?? null, etat: fiche.etat, photosMax: lim.photos, hashtags, avertissements };
