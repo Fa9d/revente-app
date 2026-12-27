@@ -4,6 +4,7 @@ import { join, extname } from "node:path";
 import { fmt, toCents } from "../../core/domain/money.js";
 import { makeEvent, projectArticles } from "../../core/domain/events.js";
 import { netPlateforme, prixMinimal } from "../../core/domain/frais.js";
+import { prixAnnonce, margeDefaut } from "../../core/domain/prix.js";
 import { chercher, plafonds, verdictAchat } from "../../core/domain/catalogue.js";
 import { validerFiche } from "../../core/domain/fiche.js";
 import { PLATEFORMES_FRAIS } from "../../packs/platforms/frais.js";
@@ -17,7 +18,7 @@ export const AIDE_VENTE = `Commandes de vente (montants en dollars, ex. "6,50"; 
   diagnostic                                    ce qui fonctionne sur cet ordinateur
   plateformes                                   barèmes de frais
   frais --prix P [--plateforme PF] [--expedition E] [--cout-expedition C] [--aleas 0.05]
-  prix  (--cout C | --article ID) [--roi 1] [--aleas 0.05] [--expedition E] [--cout-expedition C]
+  prix  (--cout C | --article ID) [--roi 1] [--aleas 0.05] [--expedition E] [--cout-expedition C] [--marge 0.15]
   marque --nom TEXTE [--prix-demande P]         repères, plafonds d'achat et risque
   catalogue [--categorie C] [--risque R]
   photos --article ID --dossier CHEMIN          copie les photos dans photos/ID
@@ -158,7 +159,9 @@ export async function executerVente(argv, ctx = {}) {
       out(`Prix de vente minimal pour un rendement de ${Math.round(roi * 100)} % sur un coût de ${fmt(cout)}:`);
       for (const [id, spec] of Object.entries(PLATEFORMES_FRAIS)) {
         const p = prixMinimal(spec, { coutCents: cout, roi, ...params });
-        out(`  ${id.padEnd(9)} ${p === null ? "introuvable" : fmt(p)}${spec.verifie ? "" : "  (barème non vérifié)"}`);
+        if (p === null) { out(`  ${id.padEnd(9)} introuvable`); continue; }
+        const marge = o.marge === undefined ? margeDefaut(spec) : nombre(o.marge, "marge", 0.15);
+        out(`  ${id.padEnd(9)} plancher ${fmt(p).padStart(9)}   annonce suggérée ${fmt(prixAnnonce(p, marge)).padStart(9)}  (négociation ${Math.round(marge * 100)} %)${spec.verifie ? "" : "  (barème non vérifié)"}`);
       }
       break;
     }
