@@ -1,0 +1,9 @@
+{
+  "name": "revente-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Noyau d'une application d'achat-revente d'objets d'occasion (MontrÃ©al d'abord).",
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test tests/" }
+}
