@@ -15,6 +15,7 @@ import { genererAnnonce, exportsArticle, LIMITES } from "../../packs/platforms/a
 import { POINTS } from "../../packs/verification/points.js";
 import { analyserPhotos, listerModeles, MODELE_DEFAUT, MODELES_VISION, URL_OLLAMA } from "../../adapters/vision/ollama.js";
 import { lireArgs } from "./revente.js";
+import { classerModele, classerTous } from "../../core/domain/rarete-journal.js";
 
 export const AIDE_VENTE = `Commandes de vente (montants en dollars, ex. "6,50"; toujours entre guillemets dans PowerShell):
   diagnostic                                    ce qui fonctionne sur cet ordinateur
@@ -32,6 +33,7 @@ export const AIDE_VENTE = `Commandes de vente (montants en dollars, ex. "6,50"; 
   annonces --article ID [--prix P] [--plateformes facebook,kijiji,ebay] [--langue fr|en] [--ville V]
   traiter --article ID --prix P [--fiche fichier.json]   analyse + annonces en une étape
   lot --dossier inbox [--niche N] [--analyse oui|non]    un article par sous-dossier de photos
+  rarete [--marque M --type T]                  classe les modèles vendus: inconnu, exception, rare, courant
   verifications [--domaine D]                   points à régler et comment`;
 
 const dollars = (s, nom) => {
@@ -247,6 +249,26 @@ export async function executerVente(argv, ctx = {}) {
       for (const x of r) out(`${x.modele.padEnd(11)} ${String(x.n).padStart(6)}  ${pct(x.erreurAbsMediane).padStart(14)}  ${pct(x.biais, true).padStart(7)}  ${x.dansFourchette == null ? "n/d" : pct(x.dansFourchette)}`);
       break;
     }
+    case "rarete": {
+      const etatJ = etat();
+      const opts = { now: new Date() };
+      const aff = (m) => {
+        out(`${m.cle.padEnd(30)} ${m.classe.padEnd(12)} ${String(m.n).padStart(3)} vente(s)${m.derniereVente ? `, dernière ${m.derniereVente}` : ""}${m.plateformes.length ? ` [${m.plateformes.join(", ")}]` : ""}`);
+        for (const r of m.raisons) out(`     ${r}`);
+        if (m.extremes.length) out(`     valeurs extrêmes conservées: ${m.extremes.map(fmt).join(", ")}`);
+      };
+      if (o.marque || o.type) {
+        if (!o.marque || !o.type) throw new Error("Les options --marque et --type vont ensemble.");
+        aff(classerModele(etatJ, o.marque, o.type, opts));
+      } else {
+        const { modeles, sansFiche } = classerTous(etatJ, opts);
+        if (!modeles.length) out("Aucune vente avec fiche (marque + type) dans le journal.");
+        for (const m of modeles) aff(m);
+        if (sansFiche.length) out(`${sansFiche.length} article(s) vendu(s) sans fiche, non classés: ${sansFiche.join(", ")}`);
+      }
+      break;
+    }
+
     case "annonces": {
       const a = article();
       const prix = o.prix ? dollars(o.prix, "prix") : a.prixVise;
