@@ -11,7 +11,8 @@
         "test": "node --test",
         "revente": "node apps/cli/main.js",
         "vente": "node apps/cli/vente-main.js",
-        "web": "node apps/web/main.js"
+        "web": "node apps/web/main.js",
+        "nettoyer": "node apps/cli/nettoyer-main.js"
     },
     "dependencies": {
         "better-sqlite3": "^13.2.0",
