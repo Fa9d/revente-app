@@ -13,3 +13,6 @@ exports/
 .env
 *.bak-*
 fiches/
+
+!packs/photos/
+!packs/photos/**
