@@ -1,19 +1,20 @@
 {
-    "name":  "revente-app",
-    "version":  "0.3.0",
-    "private":  true,
-    "type":  "module",
-    "description":  "Noyau d\u0027une application d\u0027achat-revente d\u0027objets d\u0027occasion (Montréal d\u0027abord).",
-    "engines":  {
-                    "node":  "\u003e=20"
-                },
-    "scripts":  {
-                    "test":  "node --test",
-                    "revente":  "node apps/cli/main.js",
-                    "vente":  "node apps/cli/vente-main.js",
-                    "web":  "node apps/web/main.js"
-                },
-    "dependencies":  {
-                         "better-sqlite3":  "^13.2.0"
-                     }
+    "name": "revente-app",
+    "version": "0.3.0",
+    "private": true,
+    "type": "module",
+    "description": "Noyau d'une application d'achat-revente d'objets d'occasion (Montréal d'abord).",
+    "engines": {
+        "node": ">=20"
+    },
+    "scripts": {
+        "test": "node --test",
+        "revente": "node apps/cli/main.js",
+        "vente": "node apps/cli/vente-main.js",
+        "web": "node apps/web/main.js"
+    },
+    "dependencies": {
+        "better-sqlite3": "^13.2.0",
+        "sharp": "^0.35.6"
+    }
 }
